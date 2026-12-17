@@ -3,153 +3,128 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#fbfbfd" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#e4e4e4">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="description" content="Lane gives you a gentle buzz when you drift off a straight line while walking and looking at your phone.">
-<title>Lane — walk straight</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<meta name="description" content="Lane buzzes when you drift off a straight line while walking and reading your phone, and when you slow down.">
+<title>Lane</title>
 <style>
-:root{
-  --bg:#fbfbfd;--card:#ffffff;--ink:#1d1d1f;--mute:#6e6e73;--line:#d2d2d7;--soft:#f5f5f7;
-  --accent:#ff4f3a;--ok:#1fa34a;--shadow:0 1px 2px rgba(0,0,0,.04),0 8px 28px rgba(0,0,0,.07);
-  --font:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,"Helvetica Neue",Arial,sans-serif;
-}
-@media (prefers-color-scheme:dark){:root{
-  --bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--mute:#98989d;--line:#38383a;--soft:#2c2c2e;
-  --shadow:0 0 0 1px rgba(255,255,255,.06);
-}}
-*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.47 var(--font);letter-spacing:-.022em;overflow-x:clip;
-  -webkit-font-smoothing:antialiased;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-.wrap{max-width:600px;margin:0 auto;padding:22px 20px 56px}
+body{margin:0;background:#e4e4e4;color:#000;font:15px/1.3 Arial,Helvetica,sans-serif;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+a,.link{color:#0000f0;text-decoration:none;background:none;border:0;font:inherit;padding:0;cursor:pointer}
+a:hover,.link:hover{color:#000}
+.app{max-width:480px;min-height:100svh;margin:0 auto;padding:22px 20px 28px;display:flex;flex-direction:column;gap:22px}
+header{display:flex;justify-content:space-between;align-items:baseline}
+h1,h2,p{margin:0;font-size:inherit;font-weight:normal}
+.grey{color:#555}
+.lead{font-size:34px;line-height:1.08;letter-spacing:-.02em}
+.idle-only{display:block}.running .idle-only{display:none}
 
-nav{display:flex;align-items:center;justify-content:space-between;height:44px;margin-bottom:18px}
-.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:19px;letter-spacing:-.03em}
-.mark{width:22px;height:22px;border-radius:7px;background:var(--ink);position:relative}
-.mark::after{content:"";position:absolute;left:50%;top:4px;bottom:4px;width:2px;margin-left:-1px;border-radius:2px;background:var(--bg)}
-.pill-status{font-size:13px;font-weight:600;color:var(--mute);background:var(--soft);border-radius:980px;padding:6px 12px;white-space:nowrap}
-.pill-status.live{color:var(--ok)}
+.field{position:relative;flex:1;min-height:360px;background:#fff;border-radius:10px;overflow:hidden;transition:background .2s,color .2s}
+.field .band{position:absolute;left:50%;top:170px;bottom:0;width:26%;margin-left:-13%;background:#f3f3f3;opacity:0;transition:opacity .3s}
+.field .line{position:absolute;left:50%;top:170px;bottom:-36px;width:2px;margin-left:-1px;background:repeating-linear-gradient(currentColor 0 18px,transparent 18px 36px);opacity:.18}
+.walking .field .line{animation:roll 1s linear infinite;opacity:1}
+@keyframes roll{to{transform:translateY(36px)}}
+.field .dot{position:absolute;left:50%;bottom:22%;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:currentColor;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.field .big{position:absolute;left:20px;right:20px;top:22px;font-size:96px;line-height:.95;letter-spacing:-.04em}
+.field .small{position:absolute;left:20px;right:20px;top:124px}
+.field .hint{position:absolute;left:20px;right:20px;bottom:18px;text-align:center;color:#555}
+.on .field .band{opacity:1}
+.on .field .big{font-size:64px;line-height:1;letter-spacing:-.03em}
+.off .field{background:#0000f0;color:#fff}
+.off .field .line{opacity:.5}
+.slow .field{background:#000;color:#fff}
+.slow .field .line{opacity:.45}
+.off .field .hint,.slow .field .hint{color:#fff}
 
-h1{font-size:clamp(40px,11vw,56px);line-height:1.04;letter-spacing:-.045em;font-weight:800;margin:6px 0 10px;text-wrap:balance}
-.sub{font-size:19px;line-height:1.42;color:var(--mute);margin:0 0 28px;max-width:30em;text-wrap:pretty}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}
+.stats div{display:flex;flex-direction:column}
+.stats b{font-weight:normal;font-size:28px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stats .hot{color:#0000f0}
 
-.lane{position:relative;height:min(52vh,420px);border-radius:28px;overflow:hidden;background:var(--card);box-shadow:var(--shadow);
-  isolation:isolate;transition:background .35s}
-.lane::before{content:"";position:absolute;inset:0;z-index:-1;
-  background:radial-gradient(120% 70% at 50% 110%,rgba(0,0,0,.05),transparent 60%),linear-gradient(var(--card),var(--soft))}
-.edge{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
-.edge.l{left:14%}.edge.r{right:14%}
-.centre{position:absolute;left:50%;top:-48px;bottom:-48px;width:3px;margin-left:-1.5px;border-radius:3px;
-  background:repeating-linear-gradient(var(--ink) 0 22px,transparent 22px 48px);opacity:.16;animation:roll 1.1s linear infinite;animation-play-state:paused}
-.walking .centre{animation-play-state:running}
-@keyframes roll{to{transform:translateY(48px)}}
-.band-ok{position:absolute;top:0;bottom:0;left:50%;background:linear-gradient(90deg,transparent,rgba(31,163,74,.07),transparent);opacity:0;transition:opacity .4s,width .3s,margin .3s}
-.live .band-ok{opacity:1}
-.dot{position:absolute;left:50%;bottom:24%;width:64px;height:64px;margin-left:-32px;border-radius:50%;background:var(--ink);
-  box-shadow:0 10px 30px rgba(0,0,0,.22);transition:transform .3s cubic-bezier(.2,.8,.2,1),background .25s}
-.dot svg{position:absolute;inset:0;margin:auto;width:26px;height:26px;color:var(--bg)}
-.off .dot{background:var(--accent);box-shadow:0 10px 34px rgba(255,79,58,.45)}
-.off{background:color-mix(in srgb,var(--accent) 6%,var(--card))}
-.steer{position:absolute;left:0;right:0;top:13%;text-align:center;font-size:30px;font-weight:800;letter-spacing:-.035em;color:var(--accent);
-  opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s}
-.off .steer{opacity:1;transform:none}
-.state{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);text-align:center;font-size:14px;font-weight:500;color:var(--mute);background:var(--card);border-radius:980px;padding:8px 14px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.buttons{display:flex;gap:10px}
+.btn{flex:1;font:inherit;font-size:17px;min-height:56px;border:0;border-radius:10px;background:#000;color:#fff;cursor:pointer}
+.btn.white{background:#fff;color:#000}
+.btn:disabled{opacity:.35}
+.btn:active{transform:scale(.98)}
+.msg:empty{display:none}
+.msg{color:#0000f0}
 
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:18px 0 22px;background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:14px 4px}
-.stat{text-align:center;padding:2px 4px}
-.stat+.stat{border-left:1px solid var(--line)}
-.stat b{display:block;font-size:21px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
-.stat span{font-size:12px;font-weight:500;color:var(--mute)}
-.yes{color:var(--ok)}.no{color:var(--ink);opacity:.35}
-
-.row{display:flex;gap:10px;flex-wrap:wrap}
-button{font:inherit;font-size:17px;font-weight:600;letter-spacing:-.02em;min-height:54px;border-radius:980px;border:0;padding:0 24px;cursor:pointer;flex:1 1 150px;
-  transition:transform .15s,opacity .2s,background .2s}
-button:active{transform:scale(.97)}
-button:disabled{opacity:.35;cursor:default}
-button:focus-visible,input:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 60%,transparent);outline-offset:3px}
-.go{background:var(--ink);color:var(--bg)}
-.ghost{background:var(--soft);color:var(--ink)}
-.msg{min-height:1.4em;margin:12px 4px 0;font-size:15px;color:var(--accent);font-weight:500}
-
-h2{font-size:24px;font-weight:700;letter-spacing:-.035em;margin:40px 4px 12px}
-.group{background:var(--card);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
-.item{display:flex;align-items:center;gap:14px;min-height:58px;padding:10px 18px;font-size:17px}
-.item+.item,.slider+.item{border-top:1px solid var(--line)}
-.item .t{flex:1}
-.item small{display:block;font-size:13px;color:var(--mute);letter-spacing:-.01em;line-height:1.35}
-.val{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mute)}
-input[type=range]{width:100%;accent-color:var(--ink);height:28px;margin:0}
-.slider{padding:4px 18px 16px}
-.switch{appearance:none;-webkit-appearance:none;flex:none;width:51px;height:31px;border-radius:31px;background:var(--line);position:relative;cursor:pointer;transition:background .25s;margin:0}
-.switch::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
-.switch:checked{background:var(--ok)}
-.switch:checked::after{transform:translateX(20px)}
-.linkbtn{background:none;color:var(--accent);min-height:44px;padding:0;flex:none;font-weight:600;border-radius:8px}
-
-.how{display:grid;gap:12px}
-.how .card{background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:18px 20px}
-.how b{display:block;font-size:17px;margin-bottom:2px}
-.how p{margin:0;color:var(--mute);font-size:15px;line-height:1.45}
-.legend{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
-.legend span{font-size:13px;font-weight:600;background:var(--soft);border-radius:980px;padding:6px 12px;white-space:nowrap}
-footer{margin-top:36px;text-align:center;font-size:12px;color:var(--mute)}
-@media (prefers-reduced-motion:reduce){.centre{animation:none}.dot,.steer,.switch::after{transition:none}}
+.settings{display:none}
+.show-settings .settings{display:flex}
+.show-settings .main{display:none}
+.settings,.main{flex-direction:column;gap:22px;flex:1}
+.main{display:flex}
+section{display:flex;flex-direction:column;gap:8px}
+.group{background:#fff;border-radius:10px;padding:4px 16px}
+.row{display:flex;flex-direction:column;gap:6px;padding:12px 0}
+.row+.row{border-top:1px solid #e4e4e4}
+.row.inline{flex-direction:row;justify-content:space-between;align-items:center;gap:12px;min-height:52px;padding:4px 0}
+.row .top{display:flex;justify-content:space-between;gap:12px}
+input[type=range]{width:100%;accent-color:#000;margin:0;height:28px}
+input[type=checkbox]{width:22px;height:22px;accent-color:#000;margin:0;flex:none}
+:focus-visible{outline:2px solid #0000f0;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.walking .field .line{animation:none}.field,.field .dot{transition:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <nav>
-    <div class="brand"><span class="mark" aria-hidden="true"></span>Lane</div>
-    <span class="pill-status" id="pill">Off</span>
-  </nav>
-
-  <h1>Eyes on your phone. Feet on the line.</h1>
-  <p class="sub">Lane notices when you're walking and reading, and gives a gentle buzz the moment you start to drift.</p>
-
-  <div class="lane" id="lane">
-    <div class="edge l"></div><div class="edge r"></div>
-    <div class="band-ok" id="band"></div>
-    <div class="centre"></div>
-    <div class="steer" id="steer"></div>
-    <div class="dot" id="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></div>
-    <div class="state" id="state">Tap Start, then walk while reading</div>
+<div class="app" id="app">
+  <div class="main">
+    <header><h1>Lane</h1><span id="status" class="grey">Off</span></header>
+    <p class="lead idle-only">Eyes on your phone. Feet on the line.</p>
+    <div class="field" id="field" aria-live="polite">
+      <div class="band"></div><div class="line"></div><div class="dot" id="dot"></div>
+      <p class="big" id="big"></p>
+      <p class="small" id="small"></p>
+      <p class="hint" id="hint">Start, then walk while you read</p>
+    </div>
+    <p class="grey idle-only">A buzz when you drift off a straight line, and another when you slow down.</p>
+    <div class="stats" id="stats" hidden>
+      <div><span class="grey">Steps</span><b id="sSteps">0</b></div>
+      <div><span class="grey">Pace</span><b id="sPace">–</b></div>
+      <div><span class="grey" id="lHead">Heading</span><b id="sHead">–</b></div>
+      <div><span class="grey">Off your line</span><b id="sOff">–</b></div>
+    </div>
+    <p class="msg" id="msg" role="status"></p>
+    <div class="buttons">
+      <button class="btn" id="start" type="button">Start</button>
+      <button class="btn white" id="recentre" type="button" hidden>New line</button>
+    </div>
+    <button class="link idle-only" id="openSettings" type="button" style="align-self:center">Settings</button>
   </div>
 
-  <div class="stats">
-    <div class="stat"><b id="sWalk" class="no">No</b><span>Walking</span></div>
-    <div class="stat"><b id="sLook" class="no">No</b><span>Looking</span></div>
-    <div class="stat"><b id="sSteps">0</b><span>Steps</span></div>
-    <div class="stat"><b id="sDev">–</b><span>Drift</span></div>
+  <div class="settings">
+    <header><h1>Settings</h1><button class="link" id="closeSettings" type="button">Done</button></header>
+    <section>
+      <h2 class="grey">Line</h2>
+      <div class="group">
+        <label class="row" for="thr"><span class="top"><span>Buzz when I turn off by</span><span id="thrV"></span></span>
+          <input id="thr" type="range" min="6" max="30" step="1"></label>
+        <label class="row" for="dist"><span class="top"><span>Or when I’m this far off</span><span id="distV"></span></span>
+          <input id="dist" type="range" min="2" max="15" step="1"></label>
+      </div>
+    </section>
+    <section>
+      <h2 class="grey">Pace</h2>
+      <div class="group">
+        <label class="row inline" for="pace"><span>Buzz when I slow down</span><input id="pace" type="checkbox"></label>
+        <label class="row" for="slow"><span class="top"><span>By more than</span><span id="slowV"></span></span>
+          <input id="slow" type="range" min="10" max="35" step="1"></label>
+      </div>
+      <p class="grey">Lane learns your usual pace on each walk. Stopping at a crossing doesn’t count.</p>
+    </section>
+    <section>
+      <h2 class="grey">Alerts</h2>
+      <div class="group">
+        <label class="row inline" for="vib"><span>Vibrate</span><input id="vib" type="checkbox"></label>
+        <label class="row inline" for="snd"><span>Beep from the side to steer to</span><input id="snd" type="checkbox"></label>
+        <div class="row inline"><span>Try the alerts</span><button class="link" id="test" type="button" style="min-height:44px">Play</button></div>
+      </div>
+      <p class="grey">One long buzz: steer left. Two short: steer right. Three quick: pick up the pace. iPhones can’t vibrate from a web page, so there the beep does the work.</p>
+    </section>
+    <p class="grey">Still look up at crossings.</p>
   </div>
-
-  <div class="row">
-    <button class="go" id="start">Start</button>
-    <button class="ghost" id="recentre" disabled>Re-centre</button>
-  </div>
-  <p class="msg" id="msg" role="status"></p>
-
-  <h2>Settings</h2>
-  <div class="group">
-    <div class="item"><span class="t">Sensitivity<small>Smaller angle buzzes sooner</small></span><span class="val" id="thrV"></span></div>
-    <div class="slider"><input type="range" id="thr" min="8" max="30" step="1" aria-label="Sensitivity in degrees"></div>
-    <label class="item" for="vib"><span class="t">Vibrate<small>Full buzz on Android. Light taps on some iPhones</small></span><input type="checkbox" class="switch" id="vib"></label>
-    <label class="item" for="snd"><span class="t">Directional beep<small>Loud tone from the side to steer to. Turn your volume up; works with headphones and on iPhone</small></span><input type="checkbox" class="switch" id="snd"></label>
-    <div class="item"><span class="t">Try the alerts</span><button class="linkbtn" id="test">Play</button></div>
-  </div>
-
-  <h2>How it works</h2>
-  <div class="how">
-    <div class="card"><b>It knows you're walking</b><p>Steps are counted from the motion sensor, and you count as reading when the phone is held up in portrait with Lane on screen.</p></div>
-    <div class="card"><b>It locks your line</b><p>After about two seconds, the way you're heading becomes the line. Drift past your sensitivity angle and it nudges you back.</p>
-      <div class="legend"><span>One long buzz · steer left</span><span>Two short · steer right</span></div></div>
-    <div class="card"><b>It knows a corner from a drift</b><p>A sharp turn, or staying off line for eight seconds, sets a new line. Stop or lower the phone and it resets.</p></div>
-  </div>
-
-  <footer>Still look up at crossings.</footer>
 </div>
 <script>
 {
@@ -157,20 +132,27 @@ const $ = id => document.getElementById(id);
 const R = Math.PI / 180;
 const norm = a => ((a % 360) + 360) % 360;
 const dAng = (a, b) => ((a - b + 540) % 360) - 180;
+const STEP_M = 0.7;               // average step length; good enough to turn heading error into metres
 
-let cfg = { thr: 15, vib: true, snd: true };
+let cfg = { thr: 15, dist: 5, pace: true, slow: 15, vib: true, snd: true }; // dist in tenths of a metre
 try { Object.assign(cfg, JSON.parse(localStorage.getItem('lane-cfg') || '{}')); } catch (e) {}
 const save = () => { try { localStorage.setItem('lane-cfg', JSON.stringify(cfg)); } catch (e) {} };
 
 const S = {
   on: false, gotOri: false, gotMotion: false,
+  // steps
   fl: 9.8, base: 9.8, armed: true, amp: 0.6, peak: 0, lastStep: 0, steps: [], count: 0,
-  beta: 0, gamma: 0, sx: 0, sy: 0, lastOri: 0,
-  ref: null, lockStart: 0, offSince: 0, lastAlert: 0, timer: null
+  // heading
+  beta: 0, gamma: 0, sx: 0, sy: 0, lastOri: 0, cx: 0, cy: 0, stepHeads: [],
+  // line
+  ref: null, lockStart: 0, offSince: 0, awaySince: 0, lastAbs: 0, bigSince: 0, offset: 0, lastAlert: 0,
+  // pace
+  basePace: 0, steadySince: 0, slowSince: 0, lastPaceAlert: 0,
+  timer: null
 };
 let actx = null, wake = null;
 
-// Heading of the direction the phone's top/back points, tilt-compensated (W3C formula).
+// Heading of where the top of the phone points, tilt-compensated (W3C formula).
 function devHeading(alpha, beta, gamma) {
   const x = beta * R, y = gamma * R, z = alpha * R;
   const cX = Math.cos(x), cY = Math.cos(y), cZ = Math.cos(z);
@@ -181,19 +163,38 @@ function devHeading(alpha, beta, gamma) {
   if (Vy < 0) h += Math.PI; else if (Vx < 0) h += 2 * Math.PI;
   return h / R;
 }
-const smoothed = () => norm(Math.atan2(S.sy, S.sx) / R);
+const vecAng = (x, y) => norm(Math.atan2(y, x) / R);
 
 function onOri(e) {
   if (e.alpha == null || e.beta == null) return;
-  S.gotOri = true;
-  S.beta = e.beta; S.gamma = e.gamma;
+  S.gotOri = true; S.beta = e.beta; S.gamma = e.gamma;
   const t = performance.now(), dt = S.lastOri ? Math.min(0.2, (t - S.lastOri) / 1000) : 0.016;
   S.lastOri = t;
-  const h = devHeading(e.alpha, e.beta, e.gamma);
-  const k = 1 - Math.exp(-dt / 1.1); // ~1.1 s smoothing to cancel step sway
-  if (S.sx === 0 && S.sy === 0) { S.sx = Math.cos(h * R); S.sy = Math.sin(h * R); }
-  S.sx += (Math.cos(h * R) - S.sx) * k;
-  S.sy += (Math.sin(h * R) - S.sy) * k;
+  const h = devHeading(e.alpha, e.beta, e.gamma), hx = Math.cos(h * R), hy = Math.sin(h * R);
+  // fallback smoothing for when no steps are coming in
+  const k = 1 - Math.exp(-dt / 1.1);
+  if (S.sx === 0 && S.sy === 0) { S.sx = hx; S.sy = hy; }
+  S.sx += (hx - S.sx) * k; S.sy += (hy - S.sy) * k;
+  // accumulate for the current step (circular mean)
+  S.cx += hx * dt; S.cy += hy * dt;
+}
+
+// Your body sways left and right with each step; averaging over one whole stride (two steps) cancels it.
+function strideHeading() {
+  const n = S.stepHeads.length;
+  if (n < 2) return vecAng(S.sx, S.sy);
+  let x = 0, y = 0;
+  for (const h of S.stepHeads.slice(-2)) { x += Math.cos(h * R); y += Math.sin(h * R); }
+  return vecAng(x, y);
+}
+
+function onStep(t) {
+  S.lastStep = t; S.steps.push(t); S.count++;
+  if (S.cx || S.cy) S.stepHeads.push(vecAng(S.cx, S.cy));
+  if (S.stepHeads.length > 6) S.stepHeads.shift();
+  S.cx = 0; S.cy = 0;
+  // dead reckoning: each step moves you sideways by step length × sin(error)
+  if (S.ref !== null) S.offset += STEP_M * Math.sin(dAng(strideHeading(), S.ref) * R);
 }
 
 function onMotion(e) {
@@ -204,36 +205,29 @@ function onMotion(e) {
   S.fl += (mag - S.fl) * 0.3;
   S.base += (mag - S.base) * 0.02;
   const d = S.fl - S.base, t = performance.now();
-  // Adaptive threshold: follows how hard your steps are, so soft, slow steps still count.
-  const thr = Math.min(1.0, Math.max(0.22, S.amp * 0.38));
+  const thr = Math.min(1.0, Math.max(0.22, S.amp * 0.38)); // follows how hard your steps are
   if (S.armed) {
     if (d > thr) S.peak = Math.max(S.peak, d);
-    if (S.peak && d < thr * 0.5) {            // peak finished → one step
-      if (t - S.lastStep > 280) {
-        S.lastStep = t; S.steps.push(t); S.count++;
-        S.amp += (Math.min(S.peak, 4) - S.amp) * 0.25;
-      }
+    if (S.peak && d < thr * 0.5) {
+      if (t - S.lastStep > 280) { onStep(t); S.amp += (Math.min(S.peak, 4) - S.amp) * 0.25; }
       S.peak = 0; S.armed = false;
     }
   } else if (d < thr * 0.25) S.armed = true;
-  // Standing still: let the threshold sink back so the first slow steps are caught.
   if (t - S.lastStep > 2500) S.amp += (0.6 - S.amp) * 0.01;
 }
 
-// Loud chain: tones → limiter → max gain. Square waves around 1.5–2.5 kHz, where ears are most sensitive.
+// Sound: square tones around 1.4–2 kHz through a limiter, panned to the side to steer to.
 let out = null;
 function audioOut() {
   if (out) return out;
   const comp = actx.createDynamicsCompressor();
   comp.threshold.value = -6; comp.knee.value = 0; comp.ratio.value = 20; comp.attack.value = 0.001; comp.release.value = 0.05;
-  const master = actx.createGain(); master.gain.value = 1;
-  comp.connect(master); master.connect(actx.destination);
+  comp.connect(actx.destination);
   return (out = comp);
 }
 function tone(t0, freq, dur, pan) {
   const o = actx.createOscillator(), o2 = actx.createOscillator(), g = actx.createGain();
-  o.type = 'square'; o2.type = 'square';
-  o.frequency.value = freq; o2.frequency.value = freq * 1.5;   // a bright fifth, cuts through street noise
+  o.type = o2.type = 'square'; o.frequency.value = freq; o2.frequency.value = freq * 1.5;
   g.gain.setValueAtTime(0.0001, t0);
   g.gain.exponentialRampToValueAtTime(0.9, t0 + 0.01);
   g.gain.setValueAtTime(0.9, t0 + dur - 0.03);
@@ -243,21 +237,18 @@ function tone(t0, freq, dur, pan) {
   o.connect(g); o2.connect(g); node.connect(audioOut());
   o.start(t0); o2.start(t0); o.stop(t0 + dur + 0.02); o2.stop(t0 + dur + 0.02);
 }
-function beep(pan, n) {
+function sound(kind) {
   if (!actx || !cfg.snd) return;
   if (actx.state === 'suspended') actx.resume();
   const t = actx.currentTime + 0.01;
-  if (n === 1) tone(t, 1400, 0.45, pan);
-  else { tone(t, 2000, 0.13, pan); tone(t + 0.2, 2000, 0.13, pan); }
+  if (kind === 'left') tone(t, 1400, 0.45, -1);
+  else if (kind === 'right') { tone(t, 2000, 0.13, 1); tone(t + 0.2, 2000, 0.13, 1); }
+  else { tone(t, 1600, 0.08, 0); tone(t + 0.13, 1900, 0.08, 0); tone(t + 0.26, 2300, 0.1, 0); } // rising: faster
 }
 function initAudio() {
-  // iPhone: play through the silent switch, like media playback.
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
   try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) {}
 }
-
-// iPhone has no vibrate(); best effort: toggling a hidden Safari "switch" control fires the Taptic Engine.
-// Newer iOS versions may only allow this right after a tap, so the beep stays the main alert there.
 let hapLabel = null;
 function iosTick() {
   if (!hapLabel) {
@@ -270,86 +261,125 @@ function iosTick() {
 function buzz(pattern) {
   if (!cfg.vib) return;
   if (navigator.vibrate) { navigator.vibrate(pattern); return; }
-  // Turn the vibrate pattern into ticks: a long buzz becomes a rapid run, short buzzes single ticks.
   let at = 0;
-  pattern.forEach((ms, i) => {
-    if (i % 2 === 0) { for (let k = 0; k < Math.max(1, Math.round(ms / 90)); k++) setTimeout(iosTick, at + k * 90); }
-    at += ms;
-  });
+  pattern.forEach((ms, i) => { if (i % 2 === 0) for (let k = 0; k < Math.max(1, Math.round(ms / 90)); k++) setTimeout(iosTick, at + k * 90); at += ms; });
+}
+const ALERT = {
+  left:   () => { buzz([450]); sound('left'); },
+  right:  () => { buzz([120, 110, 120]); sound('right'); },
+  faster: () => { buzz([70, 70, 70, 70, 70]); sound('faster'); }
+};
+
+function relock(t) { S.ref = null; S.lockStart = t; S.offSince = 0; S.awaySince = 0; S.bigSince = 0; S.offset = 0; }
+
+function cadence(t) {
+  const recent = S.steps.filter(s => t - s < 5000);
+  if (recent.length < 4) return 0;
+  const gaps = recent.slice(1).map((s, i) => s - recent[i]).slice(-5).sort((a, b) => a - b);
+  return 60000 / gaps[gaps.length >> 1];
 }
 
-function warn(dev) {
-  if (dev > 0) { buzz([450]); beep(-1, 1); }      // veered right → steer left
-  else { buzz([120, 110, 120]); beep(1, 2); }     // veered left → steer right
-}
-
-function relock(t) { S.ref = null; S.lockStart = t; S.offSince = 0; }
-
-function setStat(id, on) { const el = $(id); el.textContent = on ? 'Yes' : 'No'; el.className = on ? 'yes' : 'no'; }
-
-function render(state, dev, off) {
-  $('state').textContent = state;
-  $('sSteps').textContent = S.count;
-  $('sDev').textContent = dev == null ? '–' : (dev > 0 ? '+' : '') + Math.round(dev) + '°';
-  const lane = $('lane');
-  lane.classList.toggle('off', !!off);
-  lane.classList.toggle('live', dev != null);
-  const pill = $('pill'); pill.textContent = !S.on ? 'Off' : dev != null ? 'Tracking' : 'Ready'; pill.classList.toggle('live', dev != null);
-  const x = dev == null ? 0 : Math.max(-1, Math.min(1, dev / 45)) * 40;
-  $('dot').style.transform = 'translateX(' + (x / 100 * lane.clientWidth) + 'px)';
-  const bw = (cfg.thr / 45) * 40 / 100 * lane.clientWidth;
-  $('band').style.width = (2 * bw) + 'px'; $('band').style.marginLeft = (-bw) + 'px';
-  $('steer').textContent = off ? (dev > 0 ? '← Steer left' : 'Steer right →') : '';
+function show(mode, big, small, hint) {
+  const app = $('app');
+  app.classList.toggle('on', mode === 'on');
+  app.classList.toggle('off', mode === 'off');
+  app.classList.toggle('slow', mode === 'slow');
+  $('big').textContent = big || ''; $('small').textContent = small || ''; $('hint').textContent = hint || '';
+  $('status').textContent = !S.on ? 'Off' : mode === 'off' ? 'Off line' : mode === 'slow' ? 'Slowing down' : mode === 'on' ? 'On line' : 'Ready';
+  $('status').className = mode === 'off' ? '' : mode === 'on' || mode === 'slow' ? '' : 'grey';
+  $('status').style.color = mode === 'off' ? '#0000f0' : '';
 }
 
 function tick() {
   const t = performance.now();
-  S.steps = S.steps.filter(s => t - s < 5000);
-  // Slow walking is ~1 step a second, so allow gaps up to 2.2 s.
+  S.steps = S.steps.filter(s => t - s < 8000);
   const recent = S.steps.filter(s => t - s < 4500);
   let steady = recent.length >= 3;
   if (steady) {
     const gaps = recent.slice(1).map((s, i) => s - recent[i]).sort((a, b) => a - b);
-    const med = gaps[gaps.length >> 1];
-    const lo = gaps[Math.floor(gaps.length * 0.25)], hi = gaps[Math.ceil(gaps.length * 0.75) - 1];
-    // Walking has a steady rhythm; random hand shake doesn't.
-    steady = med > 280 && med < 1800 && hi / lo < 1.7;
+    const lo = gaps[Math.floor(gaps.length * 0.25)], hi = gaps[Math.ceil(gaps.length * 0.75) - 1], med = gaps[gaps.length >> 1];
+    steady = med > 280 && med < 1800 && hi / lo < 1.8;   // walking has a rhythm; hand shake doesn't
   }
   const walking = steady && t - S.lastStep < 2200;
   const looking = S.beta > 15 && S.beta < 85 && Math.abs(S.gamma) < 40 && !document.hidden;
-  setStat('sWalk', walking); setStat('sLook', looking);
-  $('lane').classList.toggle('walking', walking);
+  const pace = walking ? cadence(t) : 0;
+  $('app').classList.toggle('walking', walking);
+  $('sSteps').textContent = S.count;
+  $('sPace').textContent = pace ? Math.round(pace) + ' a min' : '–';
 
-  if (!S.gotOri || !S.gotMotion) { render('Waiting for motion sensors…', null, false); return; }
+  // pace keeper: learn your usual pace while you walk steadily, never from your slow patches
+  if (walking && pace) {
+    if (!S.steadySince) S.steadySince = t;
+    if (!S.basePace) { if (t - S.steadySince > 12000) S.basePace = pace; }
+    else if (pace > S.basePace * 0.92) S.basePace += (pace - S.basePace) * 0.02;
+  } else { S.steadySince = 0; S.slowSince = 0; }
+  let slow = false;
+  if (cfg.pace && S.basePace && walking && pace && pace < S.basePace * (1 - cfg.slow / 100)) {
+    if (!S.slowSince) S.slowSince = t;
+    slow = t - S.slowSince > 3000;
+    if (slow && t - S.lastPaceAlert > 6000) { ALERT.faster(); S.lastPaceAlert = t; }
+  } else S.slowSince = 0;
+
+  if (!S.gotOri || !S.gotMotion) { setStats(null); show('', '', '', 'Waiting for the motion sensors'); return; }
   if (!(walking && looking)) {
-    S.ref = null; S.lockStart = 0; S.offSince = 0;
-    render(walking ? 'Hold the phone up to start tracking' : looking ? 'Start walking…' : 'Walk while looking at the screen', null, false);
+    S.ref = null; S.lockStart = 0; S.offSince = 0; S.offset = 0;
+    setStats(null);
+    show('', '', '', walking ? 'Hold the phone up to read' : looking ? 'Start walking' : 'Walk while you read');
     return;
   }
   if (S.ref === null) {
     if (!S.lockStart) S.lockStart = t;
-    if (t - S.lockStart < 2000) { render('Setting your line…', null, false); return; }
-    S.ref = smoothed(); buzz([25]);
+    if (t - S.lockStart < 2000 || S.stepHeads.length < 2) { setStats(null); show('', '', '', 'Setting your line'); return; }
+    S.ref = strideHeading(); S.offset = 0; buzz([25]);
   }
-  const dev = dAng(smoothed(), S.ref);
-  if (Math.abs(dev) > 55) { relock(t); render('Turn detected — setting a new line', null, false); return; }
-  const off = Math.abs(dev) > cfg.thr;
+  const dev = dAng(strideHeading(), S.ref);
+  // a corner: a big change held for a moment
+  if (Math.abs(dev) > 50) { if (!S.bigSince) S.bigSince = t; if (t - S.bigSince > 1200) { relock(t); show('', '', '', 'Corner. New line'); return; } }
+  else S.bigSince = 0;
+  const lim = cfg.dist / 10;
+  const angOff = Math.abs(dev) > cfg.thr, posOff = Math.abs(S.offset) > lim;
+  // steer by where you are if you're off the line, else by where you're heading
+  const side = posOff ? Math.sign(S.offset) : Math.sign(dev);   // +1: you're right of the line
+  // already heading back to the line? Then don't nag.
+  const returning = posOff && !angOff && Math.abs(dev) > 3 && Math.sign(dev) === -Math.sign(S.offset);
+  // drifting further out counts; walking parallel to the line after a sidestep doesn't
+  const driftingOut = posOff && Math.abs(dev) >= 2 && Math.sign(dev) === Math.sign(S.offset);
+  const off = angOff || driftingOut;
+  // heading away from the line, or back to it? Only a drift that keeps growing for 8 s counts as a new route.
+  const away = Math.abs(S.offset) > S.lastAbs + 0.001 || (angOff && Math.sign(dev) === Math.sign(S.offset || dev));
+  S.lastAbs = Math.abs(S.offset);
   if (off) {
     if (!S.offSince) S.offSince = t;
-    if (t - S.offSince > 8000) { relock(t); render('Looks deliberate — new line set', null, false); return; }
-    if (t - S.offSince > 700 && t - S.lastAlert > 1400) { warn(dev); S.lastAlert = t; }
-  } else S.offSince = 0;
-  render(off ? 'Off line' : 'On line', dev, off && t - S.offSince > 700);
+    if (away) { if (!S.awaySince) S.awaySince = t; } else S.awaySince = 0;
+    if (S.awaySince && t - S.awaySince > 8000) { relock(t); show('', '', '', 'Looks deliberate. New line'); return; }
+    if (t - S.offSince > 600 && t - S.lastAlert > 1400) { side > 0 ? ALERT.left() : ALERT.right(); S.lastAlert = t; }
+  } else { S.offSince = 0; S.awaySince = 0; }
+  // if you've drifted, the line slowly forgives once you're heading straight again
+  if (!off && Math.abs(dev) < 2) S.offset *= 0.98;   // walking parallel: settle on the new line in a few seconds
+  setStats(dev);
+  const x = Math.max(-1, Math.min(1, S.offset / (lim * 2))) * 38;
+  $('dot').style.transform = 'translateX(' + (x / 100 * $('field').clientWidth) + 'px)';
+  if (off && t - S.offSince > 600) {
+    show('off', side > 0 ? '← Left' : 'Right →',
+      posOff ? 'You’ve drifted ' + Math.abs(S.offset).toFixed(1) + ' m to the ' + (side > 0 ? 'right.' : 'left.') : 'You’re turning ' + (side > 0 ? 'right.' : 'left.'), '');
+  } else if (slow) {
+    show('slow', 'Faster', Math.round(pace) + ' steps a minute. You were walking at ' + Math.round(S.basePace) + '.', '');
+  } else show('on', returning ? 'Coming back' : 'Straight', '', '');
 }
 
-async function getWake() {
-  try { if ('wakeLock' in navigator && !document.hidden) wake = await navigator.wakeLock.request('screen'); } catch (e) {}
+function setStats(dev) {
+  $('sHead').textContent = dev == null ? '–' : Math.abs(dev) < 1 ? '0°' : Math.round(Math.abs(dev)) + '° ' + (dev > 0 ? 'right' : 'left');
+  $('sOff').textContent = dev == null ? '–' : Math.abs(S.offset).toFixed(1) + ' m';
+  $('sOff').className = dev != null && Math.abs(S.offset) > cfg.dist / 10 ? 'hot' : '';
+  if (dev == null) $('dot').style.transform = '';
 }
+
+async function getWake() { try { if ('wakeLock' in navigator && !document.hidden) wake = await navigator.wakeLock.request('screen'); } catch (e) {} }
 
 async function start() {
   const msg = $('msg'); msg.textContent = '';
   if (S.on) { stop(); return; }
-  if (!window.isSecureContext) { msg.textContent = 'Open this page over https:// — phones block motion sensors otherwise.'; return; }
+  if (!window.isSecureContext) { msg.textContent = 'Open this page over https://, phones block the motion sensors otherwise.'; return; }
   try {
     const asks = [];
     if (typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) asks.push(DeviceMotionEvent.requestPermission());
@@ -361,10 +391,12 @@ async function start() {
   window.addEventListener('devicemotion', onMotion);
   window.addEventListener('deviceorientation', onOri);
   getWake();
-  S.on = true; S.timer = setInterval(tick, 100);
-  $('start').textContent = 'Stop'; $('recentre').disabled = false;
-  if (!navigator.vibrate) msg.textContent = 'This browser can’t vibrate — the beep will be used instead.';
-  setTimeout(() => { if (S.on && (!S.gotOri || !S.gotMotion)) msg.textContent = 'No motion data yet. This needs a phone with a gyroscope and compass.'; }, 2500);
+  Object.assign(S, { on: true, basePace: 0, steadySince: 0, slowSince: 0, count: 0, steps: [], stepHeads: [], offset: 0 });
+  S.timer = setInterval(tick, 100);
+  $('app').classList.add('running');
+  $('start').textContent = 'Stop'; $('recentre').hidden = false; $('stats').hidden = false;
+  if (!navigator.vibrate) msg.textContent = 'This browser can’t vibrate, so the beep does the work.';
+  setTimeout(() => { if (S.on && (!S.gotOri || !S.gotMotion)) msg.textContent = 'No motion data yet. Lane needs a phone with a gyroscope and a compass.'; }, 2500);
 }
 
 function stop() {
@@ -373,23 +405,30 @@ function stop() {
   window.removeEventListener('deviceorientation', onOri);
   try { wake && wake.release(); } catch (e) {}
   S.ref = null; S.lockStart = 0;
-  $('start').textContent = 'Start'; $('recentre').disabled = true;
-  render('Stopped', null, false);
+  $('app').classList.remove('running', 'walking');
+  $('start').textContent = 'Start'; $('recentre').hidden = true; $('stats').hidden = true;
+  show('', '', '', 'Start, then walk while you read');
 }
 
 $('start').addEventListener('click', start);
 $('recentre').addEventListener('click', () => { relock(performance.now()); buzz([25]); });
-$('test').addEventListener('click', () => {
-  initAudio();
-  warn(1); setTimeout(() => warn(-1), 1300);
-});
-$('thr').value = cfg.thr; $('thrV').textContent = cfg.thr + '°';
-$('thr').addEventListener('input', e => { cfg.thr = +e.target.value; $('thrV').textContent = cfg.thr + '°'; save(); if (!S.on) render('Tap Start, then walk while reading', null, false); });
-$('vib').checked = cfg.vib; $('vib').addEventListener('change', e => { cfg.vib = e.target.checked; save(); });
-$('snd').checked = cfg.snd; $('snd').addEventListener('change', e => { cfg.snd = e.target.checked; save(); });
+$('openSettings').addEventListener('click', () => $('app').classList.add('show-settings'));
+$('closeSettings').addEventListener('click', () => $('app').classList.remove('show-settings'));
+$('test').addEventListener('click', () => { initAudio(); ALERT.left(); setTimeout(ALERT.right, 1300); setTimeout(ALERT.faster, 2600); });
+
+const bind = (id, key, fmt) => {
+  const el = $(id), v = $(id + 'V');
+  if (el.type === 'checkbox') { el.checked = cfg[key]; el.addEventListener('change', () => { cfg[key] = el.checked; save(); $('slow').disabled = !cfg.pace; }); return; }
+  el.value = cfg[key]; v.textContent = fmt(cfg[key]);
+  el.addEventListener('input', () => { cfg[key] = +el.value; v.textContent = fmt(cfg[key]); save(); });
+};
+bind('thr', 'thr', n => n + '°');
+bind('dist', 'dist', n => (n / 10).toFixed(1) + ' m');
+bind('slow', 'slow', n => n + '%');
+bind('pace', 'pace'); bind('vib', 'vib'); bind('snd', 'snd');
+$('slow').disabled = !cfg.pace;
 document.addEventListener('visibilitychange', () => { if (S.on && !document.hidden) getWake(); });
-window.addEventListener('resize', () => { if (!S.on) render($('state').textContent, null, false); });
-render('Tap Start, then walk while reading', null, false);
+show('', '', '', 'Start, then walk while you read');
 }
 </script>
 </body>
