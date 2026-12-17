@@ -18,7 +18,6 @@ a:hover,.link:hover{color:#000}
 header{display:flex;justify-content:space-between;align-items:baseline}
 h1,h2,p{margin:0;font-size:inherit;font-weight:normal}
 .grey{color:#555}
-.lead{font-size:34px;line-height:1.08;letter-spacing:-.02em}
 .idle-only{display:block}.running .idle-only{display:none}
 
 .field{position:relative;flex:1;min-height:360px;background:#fff;border-radius:10px;overflow:hidden;transition:background .2s,color .2s}
@@ -32,16 +31,16 @@ h1,h2,p{margin:0;font-size:inherit;font-weight:normal}
 .field .hint{position:absolute;left:20px;right:20px;bottom:18px;text-align:center;color:#555}
 .on .field .band{opacity:1}
 .on .field .big{font-size:64px;line-height:1;letter-spacing:-.03em}
-.off .field{background:#0000f0;color:#fff}
-.off .field .line{opacity:.5}
-.slow .field{background:#000;color:#fff}
+.off .field{background:#ffcc00;color:#000}
+.off .field .line{opacity:.35}
+.slow .field{background:#e30613;color:#fff}
 .slow .field .line{opacity:.45}
-.off .field .hint,.slow .field .hint{color:#fff}
+.slow .field .hint{color:#fff}.off .field .hint{color:#000}
 
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}
 .stats div{display:flex;flex-direction:column}
 .stats b{font-weight:normal;font-size:28px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.stats .hot{color:#0000f0}
+.stats .hot{text-decoration:underline;text-decoration-thickness:3px;text-decoration-color:#ffcc00;text-underline-offset:4px}
 
 .buttons{display:flex;gap:10px}
 .btn{flex:1;font:inherit;font-size:17px;min-height:56px;border:0;border-radius:10px;background:#000;color:#fff;cursor:pointer}
@@ -49,7 +48,7 @@ h1,h2,p{margin:0;font-size:inherit;font-weight:normal}
 .btn:disabled{opacity:.35}
 .btn:active{transform:scale(.98)}
 .msg:empty{display:none}
-.msg{color:#0000f0}
+.msg{color:#000}
 
 .settings{display:none}
 .show-settings .settings{display:flex}
@@ -72,7 +71,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:#000;margin:0;flex:none
 <div class="app" id="app">
   <div class="main">
     <header><h1>Lane</h1><span id="status" class="grey">Off</span></header>
-    <p class="lead idle-only">Eyes on your phone. Feet on the line.</p>
+    <p class="idle-only">Eyes on your phone. Feet on the line.</p>
     <div class="field" id="field" aria-live="polite">
       <div class="band"></div><div class="line"></div><div class="dot" id="dot"></div>
       <p class="big" id="big"></p>
@@ -286,8 +285,7 @@ function show(mode, big, small, hint) {
   app.classList.toggle('slow', mode === 'slow');
   $('big').textContent = big || ''; $('small').textContent = small || ''; $('hint').textContent = hint || '';
   $('status').textContent = !S.on ? 'Off' : mode === 'off' ? 'Off line' : mode === 'slow' ? 'Slowing down' : mode === 'on' ? 'On line' : 'Ready';
-  $('status').className = mode === 'off' ? '' : mode === 'on' || mode === 'slow' ? '' : 'grey';
-  $('status').style.color = mode === 'off' ? '#0000f0' : '';
+  $('status').className = mode ? '' : 'grey';
 }
 
 function tick() {
